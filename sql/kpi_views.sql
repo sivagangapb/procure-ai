@@ -1,0 +1,70 @@
+-- ProcureAI - KPI views in the ANALYTICS layer (always computed from CLEAN data)
+USE DATABASE PROCURE_AI;
+USE WAREHOUSE PROCURE_WH;
+
+-- 1. Base view: every order enriched with supplier + delivery facts
+CREATE OR REPLACE VIEW ANALYTICS.V_ORDERS AS
+SELECT
+    po.PO_ID, po.SUPPLIER_ID, s.SUPPLIER_NAME, s.COUNTRY, s.REGION,
+    po.MATERIAL, po.QUANTITY, po.UNIT_PRICE,
+    po.QUANTITY * po.UNIT_PRICE                          AS SPEND_EUR,
+    po.ORDER_DATE, po.PROMISED_DATE, d.DELIVERY_DATE, d.DELIVERED_QTY,
+    DATE_TRUNC('month', po.ORDER_DATE)                   AS ORDER_MONTH,
+    DATEDIFF('day', po.PROMISED_DATE, d.DELIVERY_DATE)   AS DAYS_LATE,
+    CASE WHEN d.DELIVERY_DATE IS NULL THEN NULL          -- unknown, not "on time"!
+         WHEN d.DELIVERY_DATE > po.PROMISED_DATE THEN 1
+         ELSE 0 END                                      AS IS_LATE,
+    DATEDIFF('day', po.ORDER_DATE, d.DELIVERY_DATE)      AS LEAD_TIME_DAYS,
+    IFF(d.DELIVERED_QTY < po.QUANTITY, 1, 0)             AS IS_PARTIAL
+FROM CLEAN.PURCHASE_ORDERS po
+JOIN CLEAN.SUPPLIERS s       ON po.SUPPLIER_ID = s.SUPPLIER_ID
+LEFT JOIN CLEAN.DELIVERIES d ON po.PO_ID = d.PO_ID;
+
+-- 2. Supplier performance
+CREATE OR REPLACE VIEW ANALYTICS.V_SUPPLIER_PERFORMANCE AS
+SELECT
+    SUPPLIER_ID, SUPPLIER_NAME, REGION, COUNTRY,
+    COUNT(*)                                             AS ORDERS,
+    ROUND(SUM(SPEND_EUR), 2)                             AS TOTAL_SPEND_EUR,
+    ROUND(100 * (1 - AVG(IS_LATE)), 1)                   AS ON_TIME_RATE_PCT,
+    ROUND(AVG(IFF(IS_LATE = 1, DAYS_LATE, NULL)), 1)     AS AVG_DELAY_WHEN_LATE_DAYS,
+    ROUND(AVG(LEAD_TIME_DAYS), 1)                        AS AVG_LEAD_TIME_DAYS,
+    SUM(IS_PARTIAL)                                      AS PARTIAL_DELIVERIES
+FROM ANALYTICS.V_ORDERS
+GROUP BY SUPPLIER_ID, SUPPLIER_NAME, REGION, COUNTRY;
+
+-- 3. Monthly spend by region
+CREATE OR REPLACE VIEW ANALYTICS.V_MONTHLY_SPEND AS
+SELECT
+    ORDER_MONTH, REGION,
+    COUNT(*)                     AS ORDERS,
+    SUM(QUANTITY)                AS QUANTITY,
+    ROUND(SUM(SPEND_EUR), 2)     AS SPEND_EUR
+FROM ANALYTICS.V_ORDERS
+GROUP BY ORDER_MONTH, REGION;
+
+-- 4. Price savings: what if every material were bought at the best supplier's average price?
+CREATE OR REPLACE VIEW ANALYTICS.V_PRICE_SAVINGS AS
+WITH supplier_price AS (
+    SELECT MATERIAL, SUPPLIER_ID, SUPPLIER_NAME,
+           AVG(UNIT_PRICE) AS AVG_PRICE, SUM(QUANTITY) AS QTY
+    FROM ANALYTICS.V_ORDERS
+    GROUP BY MATERIAL, SUPPLIER_ID, SUPPLIER_NAME
+),
+best AS (
+    SELECT MATERIAL, MIN(AVG_PRICE) AS BEST_PRICE
+    FROM supplier_price GROUP BY MATERIAL
+)
+SELECT
+    sp.MATERIAL, sp.SUPPLIER_ID, sp.SUPPLIER_NAME,
+    ROUND(sp.AVG_PRICE, 2)                                  AS AVG_PRICE,
+    ROUND(b.BEST_PRICE, 2)                                  AS BEST_PRICE,
+    ROUND(100 * (sp.AVG_PRICE / b.BEST_PRICE - 1), 1)       AS PRICE_ABOVE_BEST_PCT,
+    sp.QTY                                                  AS QUANTITY,
+    ROUND(sp.QTY * (sp.AVG_PRICE - b.BEST_PRICE), 2)        AS POTENTIAL_SAVING_EUR
+FROM supplier_price sp
+JOIN best b ON sp.MATERIAL = b.MATERIAL;
+
+-- Quick checks
+SELECT * FROM ANALYTICS.V_SUPPLIER_PERFORMANCE ORDER BY ON_TIME_RATE_PCT LIMIT 5;
+SELECT ROUND(SUM(POTENTIAL_SAVING_EUR), 0) AS TOTAL_SAVING_POTENTIAL_EUR FROM ANALYTICS.V_PRICE_SAVINGS;
