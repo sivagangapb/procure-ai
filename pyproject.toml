@@ -9,12 +9,15 @@ authors = [
 requires-python = ">=3.12"
 dependencies = [
     "faker>=40.69.0",
+    "fastapi>=0.165.2",
     "joblib>=1.6.0",
     "numpy>=2.5.5",
+    "openai>=3.66.0",
     "pandas>=3.1.2",
     "python-dotenv>=1.2.4",
     "scikit-learn>=1.9.1",
     "snowflake-connector-python[pandas]>=5.3.0",
+    "uvicorn[standard]>=0.56.0",
 ]
 
 [project.scripts]
@@ -23,3 +26,11 @@ procure-ai = "procure_ai:main"
 [build-system]
 requires = ["uv_build>=0.13.4,<0.14.0"]
 build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
