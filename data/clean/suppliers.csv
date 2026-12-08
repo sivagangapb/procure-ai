@@ -1,0 +1,51 @@
+supplier_id,supplier_name,country,region
+S001,Dowerg,USA,North America
+S002,Weihmann GbR,Poland,Europe
+S003,Hauffer AG & Co. KG,Unknown,Europe
+S004,Dobes,Germany,Europe
+S005,Weihmann,Canada,North America
+S006,Christoph,USA,North America
+S007,Löchel,Mexico,North America
+S008,Becker AG,Germany,Europe
+S009,Heintze GmbH & Co. OHG,Italy,Europe
+S010,Bauer,Germany,Europe
+S011,Gumprich,USA,North America
+S012,Seip,Canada,North America
+S013,Ritter,Canada,North America
+S014,Hartmann Meister KG,China,Asia
+S015,Albers Werner e.V.,Vietnam,Asia
+S016,Thanel GmbH & Co. KG,China,Asia
+S017,Holsten Förster AG & Co. OHG,Czech Republic,Europe
+S018,Dobes Davids GmbH,India,Asia
+S019,Klemt GmbH,Italy,Europe
+S020,Hettner,China,Asia
+S021,Vollbrecht GmbH & Co. KG,Czech Republic,Europe
+S022,Ebert,Poland,Europe
+S023,Budig Rohleder GmbH,Vietnam,Asia
+S024,Schönland,China,Asia
+S025,Rust Gröttner Stiftung & Co. KG,Mexico,North America
+S026,Bien OHG mbH,USA,North America
+S027,Wirth GmbH,China,Asia
+S028,Heintze AG,Mexico,North America
+S029,Holsten Metz KGaA,Canada,North America
+S030,Fröhlich Koch II GmbH,Vietnam,Asia
+S031,Steckel GbR,Germany,Europe
+S032,Stoll,Italy,Europe
+S033,Boucsein,China,Asia
+S034,Schuster,Germany,Europe
+S035,Reinhardt Stiftung & Co. KGaA,India,Asia
+S036,Fröhlich GmbH & Co. KG,Vietnam,Asia
+S037,Hiller Schwital Stiftung & Co. KG,China,Asia
+S038,Hartmann,India,Asia
+S039,Junk,Poland,Europe
+S040,Hein AG,Canada,North America
+S041,Kühnert Heuser AG,USA,North America
+S042,Rosenow Stiftung & Co. KG,Canada,North America
+S043,Hahn Sölzer GmbH & Co. KGaA,Italy,Europe
+S044,Seifert Mielcarek AG & Co. KG,Czech Republic,Europe
+S045,Etzold Hentschel Stiftung & Co. KGaA,Unknown,Asia
+S046,Renner,Canada,North America
+S047,Weinhold Sauer GmbH & Co. KG,Unknown,North America
+S048,Kuhl,Mexico,North America
+S049,Hartmann Etzler GmbH & Co. OHG,Italy,Europe
+S050,Conradi Wende AG,Poland,Europe

@@ -1,0 +1,12 @@
+action,step,rows_affected
+FIX,merge duplicate suppliers into one master record,6
+FLAG,missing country set to 'Unknown' for follow-up,3
+FIX,remove exact duplicate rows (double bookings),25
+FIX,remove remaining duplicate po_id,0
+FIX,convert German dates to ISO format,400
+FIX,re-assign orders from duplicate to master supplier,149
+FIX,fix prices entered in cents (divide by 100),30
+QUARANTINE,orders with quantity <= 0,40
+QUARANTINE,orders with unknown supplier,20
+QUARANTINE,deliveries belonging to quarantined orders,60
+FLAG,"missing delivery date (kept, not guessed)",148

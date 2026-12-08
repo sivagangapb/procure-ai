@@ -1,0 +1,13 @@
+table,dimension,check,issues_before,issues_after
+suppliers,Completeness,missing country,3,0
+deliveries,Completeness,missing delivery_date,150,148
+suppliers,Uniqueness,"duplicate supplier (same name, different ID)",6,0
+purchase_orders,Uniqueness,exact duplicate rows (double booking),25,0
+purchase_orders,Uniqueness,duplicate po_id,25,0
+purchase_orders,Validity,quantity <= 0,40,0
+purchase_orders,Validity,unit_price <= 0,0,0
+purchase_orders,Validity,price > 5x material median (likely cents instead of euros),32,0
+purchase_orders,Consistency,order_date not in ISO format (YYYY-MM-DD),400,0
+purchase_orders,Referential integrity,supplier_id not found in suppliers,20,0
+deliveries,Referential integrity,po_id not found in purchase_orders,0,0
+purchase_orders,Uniqueness,orders booked on a duplicate supplier ID,149,0
